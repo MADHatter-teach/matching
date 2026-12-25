@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matching – generator ćwiczeń</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--ink:#172538;--muted:#58677a;--line:#d6dfe7;--accent:#205a72;--accent-dark:#154458;--ok:#176840;--bad:#9d302c;--focus:#2d86a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:970px;margin:0 auto;padding:36px 22px 64px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.04em;margin:0 0 7px}h2{font-size:1.2rem;margin:0 0 12px}p{margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:.875rem}.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:22px;box-shadow:0 3px 12px #17253806}label{display:block;font-weight:650;margin-bottom:6px}input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid #aebdca;border-radius:8px;padding:11px 12px;background:white;color:var(--ink)}textarea{min-height:230px;resize:vertical;line-height:1.6}input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.field{margin-bottom:20px}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,.button{border:1px solid transparent;border-radius:9px;padding:10px 15px;cursor:pointer;background:var(--accent);color:white;font-weight:650;text-decoration:none;line-height:1.4;display:inline-flex;align-items:center;justify-content:center;min-height:44px}button:hover,.button:hover{background:var(--accent-dark)}.outline{background:white;border-color:#aebdca;color:var(--ink)}.outline:hover{background:#edf3f7}.plain{background:transparent;color:var(--accent);padding:4px 8px}.plain:hover{background:#e8eff4}.error{color:var(--bad);white-space:pre-line}.notice{background:#fff7de;color:#644b13;padding:10px 13px;border-radius:8px;margin:12px 0}.success{color:var(--ok)}[hidden]{display:none!important}.count{margin-left:auto}.preview{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:18px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:#eff3f6;font-size:.85rem}tr:last-child td{border-bottom:0}.share-row{display:flex;gap:8px;align-items:center}.share-row input{min-width:0}.share-row button{flex-shrink:0}.game-header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.game-header h1{overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 12px}.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.stat span{display:block;font-size:.8rem;color:var(--muted)}.stat strong{font-size:1.28rem;font-variant-numeric:tabular-nums}.progress{height:8px;background:#dce5eb;border-radius:12px;overflow:hidden}.bar{height:100%;width:0;background:var(--ok);transition:width .2s}.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}.column{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.column h2{grid-column:1/-1;color:var(--muted);font-size:.85rem;margin:0 0 2px}.tile{width:100%;font-weight:550;min-height:48px;background:white;color:var(--ink);border:1px solid #bdcad5;white-space:normal;overflow-wrap:anywhere;text-align:center;justify-content:center;padding:9px 10px;position:relative}.tile:hover{background:#eef6fa;border-color:#6e9db3}.tile.selected{background:#e0f0f7;border:2px solid var(--accent);padding:8px 9px}.tile.matched{background:#e6f4eb;color:var(--ok);border-color:#9fcbb1;cursor:default;opacity:.85}.tile.wrong{background:#fdece9;color:var(--bad);border-color:#bb5d55}.tile.drag-over{outline:3px dashed var(--focus);outline-offset:2px}.tile:disabled{cursor:default}.tile.match-note{padding-right:34px}.tile.match-note::after{content:"✓";position:absolute;right:12px;font-weight:800}.feedback{min-height:28px;margin-top:13px;font-weight:600}.finish{background:#e6f4eb;border:1px solid #9fcbb1;border-radius:12px;padding:16px;margin-top:16px}.finish h2{color:var(--ok);margin-bottom:4px}footer{margin-top:24px}.game-grid .column{align-self:start}
+@media(max-width:600px){main{padding:22px 12px 40px}.panel{padding:16px}.game-grid{gap:10px}.column{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));padding:8px;gap:6px}.tile{font-size:.91rem;padding:8px;min-height:44px}.tile.selected{padding:7px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:1.05rem}.game-header{flex-wrap:wrap}.share-row{flex-wrap:wrap}.share-row button{width:100%}.count{margin-left:0}.tile.match-note{padding-right:23px}.tile.match-note::after{right:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Student matching: colored source tiles, monochrome targets and completed pairs. */
+#right{grid-template-columns:repeat(auto-fit,minmax(min(100%,243px),1fr))}
+.pair-slot{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;align-items:stretch}
+.pair-slot.paired{grid-template-columns:repeat(2,minmax(0,1fr))}
+.source-tile{background:var(--tile-color);border-color:#687684;color:#142231}
+.source-tile:hover{background:var(--tile-color);border-color:#205a72;box-shadow:inset 0 0 0 1px #205a72}
+.source-tile.selected{background:var(--tile-color);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.source-tile.matched{background:var(--tile-color);color:#142231;border-color:#687684;opacity:1;box-shadow:none}
+.target-tile{background:#fff;color:#111;border-color:#696969}
+.target-tile:hover{background:#f3f3f3;border-color:#111}
+.target-tile.selected{background:#f3f3f3;border-color:#111;box-shadow:0 0 0 2px #111}
+.target-tile.matched{background:#fff;color:#111;border-color:#696969;opacity:1;box-shadow:none}
+.source-tile.wrong,.target-tile.wrong{background:#fdece9;color:var(--bad);border-color:#bb5d55;box-shadow:none}
+.pair-slot .tile{min-width:0}
+.pair-slot.paired .tile{font-size:.92rem;padding:8px;line-height:1.35}
+.pair-slot.paired .source-tile.match-note{padding:8px}
+.pair-slot.paired .source-tile.match-note::after{content:none}
+.pair-slot.paired .target-tile.match-note{padding-right:23px}
+.pair-slot.paired .target-tile.match-note::after{right:7px}
+@media(max-width:600px){
+  #right{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+  .pair-slot.paired .tile{font-size:.9rem}
+}
+</style>
+</head>
+<body>
+<main>
+<section id="teacher">
+  <h1>Matching – generator ćwiczeń</h1>
+  <p class="muted">Wprowadź pary, przygotuj zadanie i udostępnij uczniowi link.</p>
+  <form class="panel" id="editor">
+    <div class="field"><label for="title">Tytuł ćwiczenia</label><input id="title" maxlength="160" placeholder="np. Business English – Lesson 1" value="Vocabulary matching"></div>
+    <div class="field"><label for="pairs">Pary do dopasowania</label>
+      <p class="muted small">Jedna para w wierszu. Wklej dwie kolumny z Excela albo użyj tabulatora, pionowej kreski lub myślnika ze spacjami. Minimum 2, maksimum 100 par.</p>
+      <textarea id="pairs" spellcheck="false" placeholder="to meet a deadline – dotrzymać terminu&#10;to seek advice – zasięgnąć porady"></textarea>
+      <div class="actions"><button type="button" class="plain" id="example">Wstaw przykład</button><button type="button" class="plain" id="clear">Wyczyść listę</button><span id="pairCount" class="count muted small" aria-live="polite"></span></div>
+    </div>
+    <p id="editorError" class="error" role="alert" hidden></p>
+    <button type="submit">Generuj ćwiczenie</button>
+  </form>
+  <section id="result" class="panel" hidden>
+    <h2>Gotowe do udostępnienia</h2>
+    <p id="resultCount" class="muted small"></p>
+    <div class="preview"><table><thead><tr><th>Element A</th><th>Element B</th></tr></thead><tbody id="previewBody"></tbody></table></div>
+    <label for="share">Link do ćwiczenia</label>
+    <div class="share-row"><input id="share" type="text" readonly><button type="button" id="copy">Kopiuj link</button></div>
+    <p id="copyStatus" class="small" role="status"></p><p id="localNotice" class="notice small" hidden>Otwierasz aplikację z dysku. Ten link działa tylko na Twoim komputerze. Po umieszczeniu pliku na hostingu otwórz publiczny adres i wygeneruj link ponownie.</p>
+    <p id="longNotice" class="notice small" hidden>Link jest długi. Niektóre komunikatory mogą go skrócić – warto sprawdzić link po wysłaniu lub podzielić zestaw.</p>
+    <div class="actions"><button class="outline" type="button" id="test">Przetestuj ćwiczenie</button></div>
+  </section>
+  <footer class="muted small">Dane ćwiczenia są w linku. Nie wpisuj danych osobowych ani poufnych informacji. Ostatni szkic może być zachowany w tej przeglądarce.</footer>
+</section>
+<section id="student" hidden>
+  <header class="game-header"><div><h1 id="gameTitle"></h1><p class="muted">Choose an item and its matching answer.</p></div><button type="button" id="restart" class="outline">Restart</button></header>
+  <div class="stats">
+    <div class="stat"><span>Matched</span><strong id="score">0/0</strong></div>
+    <div class="stat"><span>Mistakes</span><strong id="mistakes">0</strong></div>
+    <div class="stat"><span>Time</span><strong id="timer">00:00</strong></div>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div>
+  <div class="feedback" role="status" id="feedback">Select an item from either group to begin.</div>
+  <div class="game-grid">
+    <div class="column" id="left"><h2>Group A</h2></div>
+    <div class="column" id="right"><h2>Group B</h2></div>
+  </div>
+  <section id="finish" class="finish" hidden><h2>Well done!</h2><p id="summary"></p><button id="again" type="button">Play again</button></section>
+  <footer id="backArea" hidden><button class="outline" id="back" type="button">Wróć do generatora</button></footer>
+</section>
+<section id="invalid" class="panel" hidden><h1>Nieprawidłowy link</h1><p>Nie udało się odczytać tego ćwiczenia. Poproś nauczyciela o pełny link.</p><button class="outline" id="goHome" type="button">Otwórz generator</button></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LIMIT=100, MAX_ITEM=500, PREFIX='#matching=';
+const draftKey='matching-generator-draft-v1';
+const example='to meet a deadline – dotrzymać terminu\nto seek advice – zasięgnąć porady\nto raise awareness – zwiększać świadomość\nto overcome obstacles – pokonywać przeszkody\nto draw a conclusion – wyciągnąć wniosek';
+let generated=null, current=null, state=null, ticking=null, drag=null, previewing=false;
+function normalize(s){return s.trim().normalize('NFC');}
+function isHeader(a,b){return /^(english|angielski|en|word|phrase|term|słowo|wyrażenie|element a)$/i.test(a)&&/^(polish|polski|pl|translation|definition|tłumaczenie|definicja|element b)$/i.test(b);}
+function parse(raw){
+  const pairs=[], errors=[], seen=new Set();
+  for(const [i,row] of raw.split(/\r?\n/).entries()){
+    const s=row.trim();
+    if(!s)continue;
+    let parts;
+    if(s.includes('\t'))parts=s.split('\t');
+    else if(s.includes('|'))parts=s.replace(/^\||\|$/g,'').split('|');
+    else parts=s.split(/\s+[–—-]\s+/);
+    parts=parts.map(normalize);
+    if(parts.length===2&&parts.every(x=>/^:?-{2,}:?$/.test(x)))continue;
+    if(!pairs.length&&parts.length===2&&isHeader(...parts))continue;
+    if(parts.length!==2||parts.some(x=>!x)){errors.push('Wiersz '+(i+1)+': oczekiwano dokładnie dwóch niepustych elementów.');continue;}
+    if(parts.some(x=>x.length>MAX_ITEM)){errors.push('Wiersz '+(i+1)+': element przekracza '+MAX_ITEM+' znaków.');continue;}
+    const key=JSON.stringify(parts);
+    if(seen.has(key)){errors.push('Wiersz '+(i+1)+': identyczna para już występuje.');continue;}
+    seen.add(key);pairs.push(parts);
+  }
+  if(pairs.length<2)errors.push('Wprowadź co najmniej dwie pary.');
+  if(pairs.length>LIMIT)errors.push('Maksymalnie '+LIMIT+' par w jednym ćwiczeniu.');
+  return {pairs,errors};
+}
+function valid(data){
+  return data&&data.v===1&&typeof data.title==='string'&&data.title.length>0&&data.title.length<=160&&Array.isArray(data.pairs)&&data.pairs.length>=2&&data.pairs.length<=LIMIT&&data.pairs.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>typeof x==='string'&&x.trim()&&x.length<=MAX_ITEM));
+}
+function encode(data){
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
+  let binary='';
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decode(s){
+  if(!/^[A-Za-z0-9_-]+$/.test(s)||s.length>600000)throw Error('Invalid link');
+  const bytes=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(!valid(data))throw Error('Invalid exercise');
+  return data;
+}
+function makeLink(data){const url=new URL(location.href);url.hash='matching='+encode(data);return url.href;}
+function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({title:$('title').value,pairs:$('pairs').value}));}catch{}}
+function updateEditor(){
+  const p=parse($('pairs').value);
+  $('pairCount').textContent=p.pairs.length+' par';
+  $('result').hidden=true;$('editorError').hidden=true;generated=null;saveDraft();
+}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(draftKey));if(d&&typeof d.title==='string'&&typeof d.pairs==='string'){$('title').value=d.title.slice(0,160);$('pairs').value=d.pairs;}}catch{}}
+function showResult(data){
+  generated=data;$('previewBody').replaceChildren();
+  for(const p of data.pairs){
+    const tr=document.createElement('tr');
+    for(const x of p){const td=document.createElement('td');td.textContent=x;tr.append(td);}
+    $('previewBody').append(tr);
+  }
+  $('resultCount').textContent=data.pairs.length+' par';
+  $('share').value=makeLink(data);$('copyStatus').textContent='';
+  $('localNotice').hidden=location.protocol!=='file:';
+  $('longNotice').hidden=$('share').value.length<=7500;
+  $('result').hidden=false;
+}
+$('editor').addEventListener('submit',e=>{
+  e.preventDefault();const p=parse($('pairs').value);
+  if(p.errors.length){$('editorError').textContent=p.errors.slice(0,12).join('\n')+(p.errors.length>12?'\n…':'');$('editorError').hidden=false;return;}
+  $('editorError').hidden=true;
+  const title=normalize($('title').value)||'Vocabulary matching';
+  showResult({v:1,title,pairs:p.pairs});$('result').scrollIntoView({block:'nearest'});
+});
+for(const id of ['title','pairs'])$(id).addEventListener('input',updateEditor);
+$('example').onclick=()=>{$('pairs').value=example;updateEditor();};
+$('clear').onclick=()=>{$('pairs').value='';updateEditor();$('pairs').focus();};
+$('copy').onclick=async()=>{
+  if(!generated)return;
+  try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error();await navigator.clipboard.writeText($('share').value);$('copyStatus').textContent='Link skopiowany.';}
+  catch{$('share').focus();$('share').select();try{if(document.execCommand('copy')){$('copyStatus').textContent='Link skopiowany.';return;}}catch{}$('copyStatus').textContent='Zaznaczono link – skopiuj go przez Ctrl+C lub menu telefonu.';}
+};
+$('test').onclick=()=>{if(generated){previewing=true;location.hash='matching='+encode(generated);}};
+function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function timeText(ms){const secs=Math.floor(ms/1000);return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');}
+function elapsed(){return state.started===null?0:(state.ended??performance.now())-state.started;}
+function updateStats(){
+  $('score').textContent=state.done[0].size+'/'+current.pairs.length;
+  $('mistakes').textContent=state.errors;
+  $('timer').textContent=timeText(elapsed());
+  const pct=100*state.done[0].size/current.pairs.length;
+  $('bar').style.width=pct+'%';$('progress').setAttribute('aria-valuenow',Math.round(pct));
+}
+function startTimer(){if(state.started===null){state.started=performance.now();ticking=setInterval(updateStats,250);}}
+function clearTimer(){if(ticking!==null){clearInterval(ticking);ticking=null;}}
+function key(side,i){return 'tile-'+side+'-'+i;}
+function refreshTiles(){
+  for(let side=0;side<2;side++)for(let i=0;i<current.pairs.length;i++){
+    const b=$(key(side,i)), done=state.done[side].has(i), selected=state.selected?.side===side&&state.selected?.i===i;
+    b.classList.toggle('matched',done);b.classList.toggle('match-note',done);b.classList.toggle('selected',selected);b.classList.toggle('wrong',state.wrong?.side===side&&state.wrong?.i===i);
+    b.disabled=done;b.draggable=!done;b.setAttribute('aria-pressed',String(selected)); 
+  }
+}
+function select(side,i){
+  if(state.done[side].has(i))return;
+  startTimer();state.wrong=null;
+  const old=state.selected;
+  if(!old||old.side===side){
+    state.selected=old?.i===i&&old?.side===side?null:{side,i};$('feedback').className='feedback';$('feedback').textContent=state.selected?'Now select the matching item.':'Select an item.';
+    refreshTiles();return;
+  }
+  const left=side===0?i:old.i, right=side===1?i:old.i;
+  const a=current.pairs[left][0], b=current.pairs[right][1];
+  // Identical labels can be interchangeable. Find a still-available original
+  // pairing with the same visible texts, and exchange equivalent tiles.
+  const equivalentLeft=state.mapping.findIndex((r,l)=>!state.done[0].has(l)&&current.pairs[l][0]===a&&current.pairs[r][1]===b);
+  if(equivalentLeft!==-1){
+    [state.mapping[left],state.mapping[equivalentLeft]]=[state.mapping[equivalentLeft],state.mapping[left]];
+    const owner=state.mapping.indexOf(right);
+    [state.mapping[left],state.mapping[owner]]=[state.mapping[owner],state.mapping[left]];
+    completeMatch(left,right);return;
+  }
+  state.errors++;state.wrong={side,i};$('feedback').className='feedback error';$('feedback').textContent='Not quite. Try again!';
+  refreshTiles();updateStats();
+}
+function completeMatch(left,right){
+  state.done[0].add(left);state.done[1].add(right);state.selected=null;state.wrong=null;
+  $('feedback').className='feedback success';$('feedback').textContent='Correct!';
+  if(state.done[0].size===current.pairs.length){
+    state.ended=performance.now();clearTimer();$('feedback').textContent='All pairs matched!';
+    $('summary').textContent=current.pairs.length+' pairs · '+state.errors+' mistakes · '+timeText(elapsed());
+    $('finish').hidden=false;
+  }
+  refreshTiles();
+  // Move the existing source tile beside its matched target, preserving its color and text.
+  const slot=$('pair-slot-'+right);
+  slot.prepend($(key(0,left)));
+  slot.classList.add('paired');
+  updateStats();
+}
+function renderColumn(side,id){
+  const col=$(id);col.replaceChildren();
+  const h=document.createElement('h2');h.textContent=side===0?'Group A':'Group B';col.append(h);
+  for(const i of shuffle(current.pairs.map((_,j)=>j))){
+    const b=document.createElement('button');b.type='button';b.className='tile '+(side===0?'source-tile':'target-tile');b.id=key(side,i);b.textContent=current.pairs[i][side];b.draggable=true;b.setAttribute('aria-pressed','false');
+    if(side===0)b.style.setProperty('--tile-color','hsl('+Math.round((i*137.508+15)%360)+' 76% 82%)');
+    b.onclick=()=>select(side,i);
+    b.addEventListener('dragstart',e=>{drag={side,i};startTimer();state.selected={side,i};state.wrong=null;refreshTiles();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',b.textContent);});
+    b.addEventListener('dragover',e=>{if(drag&&drag.side!==side&&!b.disabled){e.preventDefault();e.dataTransfer.dropEffect='move';b.classList.add('drag-over');}});
+    b.addEventListener('dragleave',()=>b.classList.remove('drag-over'));
+    b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('drag-over');if(drag&&drag.side!==side){state.selected=drag;select(side,i);}drag=null;});
+    b.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));});
+    if(side===1){
+      const slot=document.createElement('div');slot.className='pair-slot';slot.id='pair-slot-'+i;slot.append(b);col.append(slot);
+    }else col.append(b);
+  }
+}
+function resetGame(){
+  clearTimer();drag=null;
+  state={done:[new Set(),new Set()],mapping:current.pairs.map((_,i)=>i),selected:null,wrong:null,errors:0,started:null,ended:null};
+  $('gameTitle').textContent=current.title;$('finish').hidden=true;$('feedback').className='feedback';$('feedback').textContent='Select an item from either group to begin.';
+  $('right').replaceChildren();renderColumn(0,'left');renderColumn(1,'right');updateStats();
+}
+$('restart').onclick=resetGame;$('again').onclick=()=>{resetGame();window.scrollTo(0,0);};
+function home(){previewing=false;location.hash='';}
+$('back').onclick=home;$('goHome').onclick=home;
+function route(){
+  clearTimer();$('teacher').hidden=true;$('student').hidden=true;$('invalid').hidden=true;
+  if(location.hash.startsWith(PREFIX)){
+    try{current=decode(location.hash.slice(PREFIX.length));$('student').hidden=false;$('backArea').hidden=!previewing;document.title=current.title+' – Matching';resetGame();}
+    catch{$('invalid').hidden=false;}
+  }else if(location.hash){$('invalid').hidden=false;}
+  else{$('teacher').hidden=false;document.title='Matching – generator ćwiczeń';if(generated)showResult(generated);}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+loadDraft();updateEditor();route();
+</script>
+</body>
+</html>
